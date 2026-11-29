@@ -533,6 +533,14 @@
         height: 64px;
     }
 
+    #przyczyna{
+        color: rgb(114, 114, 114);
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        -webkit-text-stroke: 1px black;
+    }
+
     </style>
 
     <script>
@@ -660,6 +668,7 @@
                             $("#gra_wygrana")[0].play();
                         }else{
                             $("#werdykt").text("PRZEGRAŁEŚ").addClass("przegrana");
+                            $("#przyczyna").text("ZABRAKŁO CI CZASU!");
                             $("#gra_przegrana")[0].currentTime = 0;
                             $("#gra_przegrana")[0].play();
                         }
@@ -981,10 +990,13 @@
                         positionY < parseInt(wrog.css("top")) + 64 &&
                         positionY + 64 > parseInt(wrog.css("top"))
                         ){
+                    $("#zabicie")[0].currentTime = 0;
+                    $("#zabicie")[0].play();
                     $("#ekran_gry").hide();
                     $("#ekran_koniec").show();
                     $("#werdykt").text("PRZEGRAŁEŚ").addClass("przegrana");
                     $("#twoj_wynik").text("WYNIK: " + punkty);
+                    $("#przyczyna").text("ZOSTAŁEŚ ZGŁADZONY PRZEZ STRAŻNIKA!")
 
                     clearInterval(interwal);
                     if($("#ekran_gry").is(":hidden")){
@@ -1064,7 +1076,7 @@
 
                 wrog.css("left", wrogX + "px");
             }
-        }}, 20);
+        }}, 10);
     }
 })
 
@@ -1211,6 +1223,10 @@
 
     <audio id="podniesienie_diamentu" hidden>
         <source src="src/diamond_pickup.mp3">
+    </audio>
+
+    <audio id="zabicie" hidden>
+        <source src="src/grunt-kill.mp3">
     </audio>
     
 </body>
