@@ -545,7 +545,6 @@
             let bind_prawo = "d";
 
             let interwal;
-            let interwal2;
             let czas = 60;
 
             let positionX = 0;
@@ -566,6 +565,11 @@
 
             let wrogX = 0;
             let wrogY = 0;
+
+            let nastepnyProg = 10;
+
+            let interwal_chodzenie_wrogow;
+            let kierunki = [0, 1, 1, 1, 1, 1];
 
             $(document).on("click", function(){
                 $("#game_music_theme")[0].play();
@@ -593,6 +597,13 @@
                 e.preventDefault();
 
                 punkty = 0;
+                nastepnyProg = 10;
+
+                for(let i = 1; i <= 5; i++){
+                    $("#wrog" + i).hide();
+                }
+
+                chodzenieWroga();
 
                 $("#werdykt").removeClass("wygrana przegrana").text("");
 
@@ -655,15 +666,10 @@
 
                         $("#ekran_koniec").show()
                         clearInterval(interwal);
-                        clearInterval(interwal2);
                     }else{
                         $("#czas_gry").text("CZAS: " + czas-- + "s");
                     }
                 }, 1000)
-
-                interwal2 = setInterval(function(){
-                    tworzWroga();
-                }, 10000)
 
             })
             
@@ -745,6 +751,11 @@
                 e.preventDefault();
 
                 punkty = 0;
+                nastepnyProg = 10;
+
+                for(let i = 1; i <= 5; i++){
+                    $("#wrog" + i).hide();
+                }
 
                 $("#werdykt").removeClass("wygrana przegrana").text("");
 
@@ -917,8 +928,16 @@
                         "top": positionY + "px"
                     })
 
-                if(positionX < parseInt($("#moneta").css("left")) + 64 && positionX + 64 > parseInt($("#moneta").css("left")) && positionY < parseInt($("#moneta").css("top")) + 64 && positionY + 64 > parseInt($("#moneta").css("top"))){
+                if(positionX < parseInt($("#moneta").css("left")) + 64 && 
+                positionX + 64 > parseInt($("#moneta").css("left")) && 
+                positionY < parseInt($("#moneta").css("top")) + 64 && 
+                positionY + 64 > parseInt($("#moneta").css("top"))){
                     punkty += 1;
+
+                    if(punkty >= nastepnyProg){
+                        tworzWroga();
+                        nastepnyProg += 10;
+                    }
 
                     $("#podniesienie_monety").prop("volume", 0.5);
                     $("#podniesienie_monety")[0].currentTime = 0;
@@ -935,6 +954,11 @@
                 if(positionX < parseInt($("#diament").css("left")) + 64 && positionX + 64 > parseInt($("#diament").css("left")) && positionY < parseInt($("#diament").css("top")) + 64 && positionY + 64 > parseInt($("#diament").css("top"))){
                     punkty += 3;
 
+                    if(punkty >= nastepnyProg){
+                        tworzWroga();
+                        nastepnyProg += 10;
+                    }
+
                     $("#podniesienie_diamentu").prop("volume", 0.5);
                     $("#podniesienie_diamentu")[0].currentTime = 0;
                     $("#podniesienie_diamentu")[0].play();
@@ -946,7 +970,30 @@
 
                     $("#punkty_gry").text("PUNKTY: " + punkty);
                 }
-            })
+
+                for(let i = 1; i <= 5; i++){
+                    let wrog = $("#wrog" + i);
+
+                    if(wrog.is(":visible")){
+                        if(
+                        positionX < parseInt(wrog.css("left")) + 64 &&
+                        positionX + 64 > parseInt(wrog.css("left")) &&
+                        positionY < parseInt(wrog.css("top")) + 64 &&
+                        positionY + 64 > parseInt(wrog.css("top"))
+                        ){
+                    $("#ekran_gry").hide();
+                    $("#ekran_koniec").show();
+                    $("#werdykt").text("PRZEGRAŁEŚ").addClass("przegrana");
+                    $("#twoj_wynik").text("WYNIK: " + punkty);
+
+                    clearInterval(interwal);
+                    if($("#ekran_gry").is(":hidden")){
+                        return;
+                    }
+                    }
+                }
+            }
+        })
 
             $(document).on("keyup", function(){
                 $("#gracz_postac").prop("src", "src/ninja.gif");
@@ -957,6 +1004,7 @@
                 if(event.key.toLowerCase() == "p"){
                     $("#ekran_pauza").show();
                     clearInterval(interwal);
+                    clearInterval(interwal_chodzenie_wrogow);
                 }
             })
 
@@ -995,7 +1043,30 @@
                     }
                 }
             }
-        })
+
+            function chodzenieWroga(){
+            interwal_chodzenie_wrogow = setInterval(function(){
+
+            for(let i = 1; i <= 5; i++){
+                let wrog = $("#wrog" + i);
+
+                if(wrog.is(":visible")){
+                    let wrogX = wrog.position().left;
+                    wrogX = wrogX + (5 * kierunki[i]);
+
+                if(wrogX + 64 >= $("#arena_gry").width()){
+                    kierunki[i] = -1;
+                }
+
+                if(wrogX <= 0){
+                    kierunki[i] = 1;
+                }
+
+                wrog.css("left", wrogX + "px");
+            }
+        }}, 20);
+    }
+})
 
     </script>
 
@@ -1105,6 +1176,8 @@
         <p id="twoj_wynik">WYNIK: </p>
 
         <p id="werdykt"></p>
+
+        <p id="przyczyna"></p>
 
         <form id="koniec_form">
             <button id="zagraj_ponownie_przycisk">ZAGRAJ PONOWNIE</button>
